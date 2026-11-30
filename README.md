@@ -38,4 +38,10 @@ For exported runtime/type changes, run `yarn check`, review compatibility and te
 
 ## Documentation policy
 
-Keep stable contracts, usage and verification evidence in Git. Planning lives only in the development workspace's `local-development-tasks.md`, outside all repositories. Do not publish task snapshots, credentials or personal data.
+Keep maintained contracts, usage and automated tests in Git. Planning lives only in the development workspace's `local-development-tasks.md`, outside all repositories. Do not publish task snapshots, credentials or personal data.
+
+## Private document contract
+
+The shared schemas/types for `GET /students/{studentId}/documents/{documentKind}/download` validate a UUID student, `cv|cert1|cert2`, an HTTPS URL without embedded credentials and a nullable positive expiry capped at 300 seconds. Preserve signed query strings. The backend supplies ownership/relationship authorization and short-lived managed URLs; a schema does not grant access or prove production storage configuration. External user-managed HTTPS references have different expiry semantics.
+
+Individual completed-task reports and dated verification summaries are private workspace history, not maintained repository documentation.
