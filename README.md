@@ -1,61 +1,41 @@
 # @studup/shared
 
-Shared Zod validation schemas, TypeScript enums, and types for StudUp projects.
+Shared Zod validation, API contracts, enums, date helpers and upload limits for StudUp's backend, website and mobile app. Runtime and TypeScript entrypoints are `dist/index.js` and `dist/index.d.ts`.
 
-## Usage
+## Development
 
-```bash
-yarn add @studup/shared@github:MatijaGenc/studup-shared
+Use Node.js 26 and Yarn 4.18.0, matching CI.
+
+```sh
+corepack enable
+corepack prepare yarn@4.18.0 --activate
+yarn install --immutable
+yarn hooks:install
+yarn check
 ```
+
+`yarn check` runs types, read-only formatting, lint, license inventory, build, runtime/tooling tests and strict consumer-contract compilation. See [quality gates](QUALITY_GATES.md). Install hooks explicitly in every checkout; Yarn does not automatically run `prepare` during installation.
+
+## Consumers
+
+Applications pin this private Git dependency to a reviewed commit in their manifests and lockfiles. Keep that pin explicit; do not replace it with a floating main reference. Install a compatible Zod 4 peer in the consuming application; this package does not bundle a private Zod instance.
 
 ```ts
-import { email, password, jmbag } from '@studup/shared'
-import { JobStatus, ApplicationStatus } from '@studup/shared'
+import { email, password, jobSearchRequestSchema, JobStatus } from '@studup/shared'
+
+const parsedEmail = email.parse('student@example.test')
+const search = jobSearchRequestSchema.safeParse({ page: 1, pageSize: 20 })
+const status = JobStatus.ACTIVE
 ```
 
-## Schemas
+Use [src/index.ts](src/index.ts) for the authoritative export list. Validation and Croatian messages live in [src/validation.ts](src/validation.ts), HTTP schemas in [src/contracts.ts](src/contracts.ts), enums in [src/enums.ts](src/enums.ts), and time-zone-aware job date helpers in [src/time.ts](src/time.ts). Use `ComplaintStatus`; the legacy `ComplainStatus` alias remains for compatibility. Phone validation normalizes supported Croatian formats; hourly amounts enforce the defined precision/range. Do not duplicate those rules in each client.
 
-- `email` — min 1, max 45, valid email format
-- `password` — min 8, max 50, 1 upper, 1 lower, 1 number
-- `jmbag` — exactly 10 digits
-- `oib` — exactly 11 digits
-- `phoneNumber` — 1-100 chars
-- `firstName`, `lastName` — 1-45 chars
-- `address` — 1-100 chars
-- `companyName` — 1-90 chars
-- `rating` — integer 1-5
-- `jobTitle` — 1-70 chars
-- `jobDescription` — max 500 chars
-- `jobHourlyRate` — positive number
-- `maximumApprovedApplications` — integer min 1
-- `verificationCode` — exactly 6 chars
-- `stringDate` — string or Date
+## Distribution and changes
 
-## Enums
+`dist/` is intentionally tracked because consumers install from Git and may not build the package. Source changes must update the committed runtime/declarations; `prepack` also builds before packaging. Keep generated dependency directories and machine-local install state ignored, while preserving the distributable `dist/` contract.
 
-- `JobStatus` — ACTIVE, CLOSED, DELETED
-- `JobType` — NORMAL, FAST
-- `ApplicationStatus` — APPLIED, REJECTED, APPROVED, CANCELED
-- `ComplainStatus` — UNSUBMITTED, SUBMITTED, ACCEPTED, REJECTED
+For exported runtime/type changes, run `yarn check`, review compatibility and test affected backend/web/mobile consumers against the changed package. Update their exact pins/lockfiles deliberately. A representative compile fixture does not establish every consumer behavior or authorize deployment. Keep release notes in [CHANGELOG.md](CHANGELOG.md).
 
-## Compatibility
+## Documentation policy
 
-`@studup/shared` currently targets Node 26 and Yarn 4.18.0, the versions used by local quality gates and CI. Install from the committed `yarn.lock` with `yarn install --immutable`. See [QUALITY_GATES.md](QUALITY_GATES.md) for the full validation sequence.
-
-The package declares `zod` `^4.0.0` as a peer dependency in `package.json`. Consumers must install a compatible Zod 4 release; the shared package does not bundle its own Zod copy. The public runtime and type entry points are `dist/index.js` and `dist/index.d.ts`.
-
-## Distribution policy
-
-`dist/` is intentionally tracked. Consumers install this private package as a Git dependency and may not run a package build, so the committed `dist/` files are the usable runtime and declaration entry points. Source changes must keep `dist/` synchronized; `prepack` also rebuilds it before packing. Do not ignore or delete `dist/` as generated output.
-
-`node_modules/`, TypeScript build metadata, and the machine-local Yarn install state are ignored. `.yarn/install-state.gz` is not part of the package contract.
-
-## Release validation
-
-Run `yarn install --immutable` and then `yarn check` from this repository root. `yarn check` runs typecheck, read-only format checking, lint, build, the shared test suite including gate self-tests, and strict consumer-contract compilation. CI performs the same install and check on Node 26 with Yarn 4.18.0.
-
-For changes to exported runtime or type surfaces, also run the backend, frontend and mobile quality gates against the changed package and verify their pinned dependency revisions before release. A local pass does not replace CI or deployment verification. The compile fixture covers representative API families, not every consumer.
-
-## Git hook setup with Yarn 4
-
-After installing dependencies, run `yarn hooks:install` from this repository root. Yarn 4 does not run `prepare` during install. Complete this step for each new clone/worktree so code pushes run the quality gate; `yarn check` is also available explicitly. See [QUALITY_GATES.md](QUALITY_GATES.md) and [Yarn lifecycle documentation](https://yarnpkg.com/advanced/lifecycle-scripts).
+Keep stable contracts, usage and verification evidence in Git. Planning lives only in the development workspace's `local-development-tasks.md`, outside all repositories. Do not publish task snapshots, credentials or personal data.
