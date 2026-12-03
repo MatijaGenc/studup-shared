@@ -42,6 +42,27 @@ test('packaged schemas reject invalid primitive inputs', () => {
 })
 test('packaged schemas preserve normalized Croatian phone numbers', () => {
     assert.equal(shared.phoneNumber.parse('+385 91 234 5678'), '+385912345678')
+    assert.equal(shared.phoneNumber.parse('0911234567'), '0911234567')
+    assert.equal(shared.phoneNumber.parse('+385911234567'), '+385911234567')
+})
+test('packaged schemas accept an explicitly parenthesized optional trunk zero after +385', () => {
+    assert.equal(shared.phoneNumber.parse('+385 (0)91 123 4567'), '+385911234567')
+    assert.equal(shared.phoneNumber.parse('+385(0)91 123 4567'), '+385911234567')
+    assert.equal(shared.phoneNumber.parse('+385 (0) 91-123-4567'), '+385911234567')
+})
+test('packaged schemas reject unparenthesized and malformed optional trunk zeros', () => {
+    for (const value of [
+        '+3850911234567',
+        '+385 (0)0911234567',
+        '+385 (0)(0)91 123 4567',
+        '+385 (00)91 123 4567',
+        '+386 (0)91 123 4567',
+        '+385 (0)91 123 45',
+        '+385 (0)91 123 45678',
+        '+385 (0)91 abc 4567',
+    ]) {
+        assert.equal(shared.phoneNumber.safeParse(value).success, false, `expected ${JSON.stringify(value)} to be rejected`)
+    }
 })
 test('packaged public enum families match consumer expectations', () => {
     assert.equal(shared.ApplicationStatus.CANCELED, 'CANCELED')
