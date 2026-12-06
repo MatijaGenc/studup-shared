@@ -46,7 +46,7 @@ export const phoneNumber = z
     .string()
     .min(1, messages.required)
     .max(25, messages.phoneMaxLength)
-    .transform((val) => val.replace(/[\s\-/()]/g, '').replace(/^\+385\(0\)/, '+385'))
+    .transform((val) => val.replace(/^\+385\s*\(0\)/, '+385').replace(/[\s\-/()]/g, ''))
     .pipe(z.string().regex(CROATIAN_PHONE_REGEX, messages.invalidPhoneFormat))
 
 export const password = z

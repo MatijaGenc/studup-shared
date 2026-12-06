@@ -43,7 +43,7 @@ exports.phoneNumber = zod_1.z
     .string()
     .min(1, exports.messages.required)
     .max(25, exports.messages.phoneMaxLength)
-    .transform((val) => val.replace(/[\s\-/()]/g, '').replace(/^\+385\(0\)/, '+385'))
+    .transform((val) => val.replace(/^\+385\s*\(0\)/, '+385').replace(/[\s\-/()]/g, ''))
     .pipe(zod_1.z.string().regex(CROATIAN_PHONE_REGEX, exports.messages.invalidPhoneFormat));
 exports.password = zod_1.z
     .string()
