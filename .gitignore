@@ -34,3 +34,6 @@ node_modules/
 # Keep all Markdown documentation in the private development workspace.
 *.[mM][dD]
 *.[mM][aA][rR][kK][dD][oO][wW][nN]
+
+# Publish project documentation; task and handoff files remain local.
+!/README.md
