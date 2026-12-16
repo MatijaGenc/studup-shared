@@ -21,9 +21,9 @@ declare a dependency such as:
 ```
 
 `package.json` points `main` and `types` at `dist/`, and the generated `dist/`
-output is committed. Installs run the `prepare` script because the package
-allows install scripts; `prepare` builds with `tsc` and installs repository
-hooks.
+output is committed. Git consumers receive a packed package. The `prepack`
+script builds with `tsc`; `prepare` also builds and installs repository hooks
+when invoked. Hook installation is limited to this package's own Git checkout.
 
 Updates are Git-commit updates, not npm version updates. For exported contract
 or runtime changes, commit the generated output, then update the Git pin and
@@ -42,8 +42,13 @@ The package has no service, server, or local port.
 
 ## Install and build
 
-Use Corepack for the pinned package-manager version. If `corepack` is not
-available, install it first with `npm install --global corepack`, as CI does.
+Use Yarn 4.18.0 and the committed `yarn.lock` for project dependency installs.
+An npm lockfile is not maintained; `npm install` and `npm ci` are not supported
+project install paths. npm is still used for Corepack bootstrap when needed and
+the existing `prepack` build command.
+
+Use Corepack for the pinned Yarn version. If `corepack` is not available,
+install it first with `npm install --global corepack`, as CI does.
 
 ```bash
 corepack enable
@@ -52,10 +57,10 @@ yarn install --immutable
 yarn build
 ```
 
-`yarn install --immutable` also runs `prepare`, which rebuilds `dist/`. Run
-`yarn build` explicitly after source changes so the committed output matches the
-source. Keep `dist/` committed; CI moves it aside, rebuilds, and fails when the
-committed output differs.
+Run `yarn build` explicitly after installing dependencies and after source
+changes; a project install does not replace this build step. Keep `dist/`
+committed; CI moves it aside, rebuilds, and fails when the committed output
+differs.
 
 If your environment cannot fetch the private Git dependency, configure existing
 Git credentials or a platform-provided token outside the repository. Do not
