@@ -18,6 +18,8 @@ import {
     employerSchema,
     formatJobDate,
     formatJobTime,
+    type JobDurationFormInput,
+    type JobDurationWrite,
     JobStatus,
     JobStatusId,
     type JobStatusValue,
@@ -25,6 +27,8 @@ import {
     type JobTypeValue,
     jobApplicationCreateRequestSchema,
     jobDateOnly,
+    jobDurationPayload,
+    jobDurationWriteSchema,
     jobHour,
     jobHourlyRate,
     jobSchema,
@@ -38,6 +42,22 @@ import {
     type UserType,
     zonedJobDateTime,
 } from '../dist'
+
+const dailyForm: JobDurationFormInput = {
+    durationMode: 'indefinite',
+    endDate: null,
+    startDate: '2027-01-15',
+    startClock: '22:00',
+    endClock: '06:00',
+    closeDate: '2027-01-14',
+}
+const dailyWire: JobDurationWrite = jobDurationPayload(dailyForm)
+const parsedDailyWire = jobDurationWriteSchema.parse(dailyWire)
+// @ts-expect-error Null cannot be submitted by a finite writer without explicit indefinite intent.
+const missingDailyIntent: JobDurationFormInput = { ...dailyForm, durationMode: undefined }
+// @ts-expect-error An indefinite writer must explicitly submit null, not a finite end date.
+const conflictingDailyIntent: JobDurationFormInput = { ...dailyForm, endDate: '2027-01-16' }
+void [parsedDailyWire, missingDailyIntent, conflictingDailyIntent]
 
 // Compile the same public value/type families consumed by web, native and backend.
 const user: UserType = 'student'
