@@ -44,6 +44,8 @@ test('packaged schemas preserve normalized Croatian phone numbers', () => {
     assert.equal(shared.phoneNumber.parse('+385 91 234 5678'), '+385912345678')
     assert.equal(shared.phoneNumber.parse('0911234567'), '0911234567')
     assert.equal(shared.phoneNumber.parse('+385911234567'), '+385911234567')
+    assert.equal(shared.phoneNumber.parse('098 123 456'), '098123456')
+    assert.equal(shared.phoneNumber.parse('+385 98 123 4567'), '+385981234567')
 })
 test('packaged schemas accept an explicitly parenthesized optional trunk zero after +385', () => {
     assert.equal(shared.phoneNumber.parse('+385 (0)91 123 4567'), '+385911234567')
