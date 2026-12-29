@@ -52,13 +52,40 @@ test('packaged schemas accept an explicitly parenthesized optional trunk zero af
     assert.equal(shared.phoneNumber.parse('+385(0)91 123 4567'), '+385911234567')
     assert.equal(shared.phoneNumber.parse('+385 (0) 91-123-4567'), '+385911234567')
 })
-test('packaged schemas reject unparenthesized and malformed optional trunk zeros', () => {
+test('packaged schemas accept every Croatian mobile prefix and area code', () => {
+    for (const prefix of ['090', '091', '092', '093', '094', '095', '096', '097', '098', '099']) {
+        assert.equal(shared.phoneNumber.parse(`${prefix} 123 4567`), `${prefix}1234567`)
+    }
+    assert.equal(shared.phoneNumber.parse('01/2345-678'), '012345678')
+    const areas = '020 021 022 023 031 032 033 034 035 040 042 043 044 047 048 049 051 052 053'.split(' ')
+    for (const area of areas) {
+        assert.equal(shared.phoneNumber.parse(`${area} 123 456`), `${area}123456`)
+        assert.equal(shared.phoneNumber.parse(`+385 ${area.slice(1)} 123 4567`), `+385${area.slice(1)}1234567`)
+    }
+})
+test('packaged schemas accept the usual ways of writing a Croatian number', () => {
     for (const value of [
-        '+3850911234567',
+        '00385 98 123 456',
+        '385 98 123 456',
+        '+385 098 123 456',
+        '+385.98.123.456',
+        '+385 98 123\u2013456',
+        '\u202a+385 98 123 456\u202c',
+    ]) {
+        assert.equal(shared.phoneNumber.parse(value), '+38598123456', `expected ${JSON.stringify(value)} to be accepted`)
+    }
+    assert.equal(shared.phoneNumber.parse('00385 1 2345 678'), '+38512345678')
+    assert.equal(shared.phoneNumber.parse('098.123.456'), '098123456')
+})
+test('packaged schemas reject foreign, short and malformed numbers', () => {
+    for (const value of [
         '+385 (0)0911234567',
         '+385 (0)(0)91 123 4567',
         '+385 (00)91 123 4567',
         '+386 (0)91 123 4567',
+        '98 123 456',
+        '024 123 456',
+        '091 123',
         '+385 (0)91 123 45',
         '+385 (0)91 123 45678',
         '+385 (0)91 abc 4567',
