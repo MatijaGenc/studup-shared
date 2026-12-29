@@ -5,7 +5,12 @@ const zod_1 = require("zod");
 const constants_1 = require("./constants");
 const enums_1 = require("./enums");
 const ONLY_NUMBERS_REGEX = /^\d+$/;
-const CROATIAN_PHONE_REGEX = /^(?:\+385|0)(?:1|91|92|95|97|98|99|20|21|22|23|31|32|33|34|35|40|42|43|44|47|48|49|51|52|53|54|55|56|62|63|64|65|71|72|73|74|75|76|77|81|82|83|84|85|86|87|88|89)\d{6,7}$/;
+// Mobile numbers use 90 to 99. The other codes are the area codes and services of the Croatian numbering plan.
+const CROATIAN_PHONE_REGEX = /^(?:\+385|0)(?:1|9\d|20|21|22|23|31|32|33|34|35|40|42|43|44|47|48|49|51|52|53|54|55|56|62|63|64|65|71|72|73|74|75|76|77|81|82|83|84|85|86|87|88|89)\d{6,7}$/;
+/** Drops separators and invisible marks, and writes 00385, 385 and an extra zero after the country code as +385. */
+function compactPhoneNumber(value) {
+    return value.replace(/[\s\p{Cf}\p{Pd}./()]/gu, '').replace(/^(?:\+|00)?3850?/, '+385');
+}
 exports.messages = {
     required: 'Polje je obvezno.',
     invalidDate: 'Datum nije ispravnog formata.',
@@ -13,7 +18,7 @@ exports.messages = {
     emailMaxLength: 'Email mora sadržavati do 45 znakova.',
     jmbagLength: 'JMBAG mora sadržavati 10 brojeva.',
     jmbagOnlyNumbers: 'JMBAG mora sadržavati samo brojeve.',
-    phoneMaxLength: 'Broj mobitela mora sadržavati do 25 znakova.',
+    phoneMaxLength: 'Broj telefona mora sadržavati do 25 znakova.',
     passwordMinLength: 'Lozinka mora sadržavati najmanje 8 znakova.',
     passwordMaxLength: 'Lozinka mora sadržavati do 50 znakova.',
     passwordLowercase: 'Lozinka mora sadržavati barem jedno malo slovo.',
@@ -30,7 +35,7 @@ exports.messages = {
     jobTitleMaxLength: 'Naslov posla može sadržavati do 70 znakova.',
     jobHourlyRateMax: 'Satnica može iznositi najviše 1000 EUR.',
     jobHourlyRatePrecision: 'Satnica može imati najviše dva decimalna mjesta.',
-    invalidPhoneFormat: 'Broj mobitela nije ispravnog formata.',
+    invalidPhoneFormat: 'Broj telefona nije ispravnog formata.',
     gdprConsentRequired: 'Suglasnost za obradu osobnih podataka je obvezna.',
 };
 exports.email = zod_1.z.string().min(1, exports.messages.required).max(45, exports.messages.emailMaxLength).email(exports.messages.invalidEmail);
@@ -43,7 +48,7 @@ exports.phoneNumber = zod_1.z
     .string()
     .min(1, exports.messages.required)
     .max(25, exports.messages.phoneMaxLength)
-    .transform((val) => val.replace(/^\+385\s*\(0\)/, '+385').replace(/[\s\-/()]/g, ''))
+    .transform(compactPhoneNumber)
     .pipe(zod_1.z.string().regex(CROATIAN_PHONE_REGEX, exports.messages.invalidPhoneFormat));
 exports.password = zod_1.z
     .string()
